@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Epoch</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <div class="brand">
+        <span class="brand-pip" aria-hidden="true"></span>
+        <span class="brand-name">Epoch</span>
+      </div>
+      <div class="header-actions">
+        <button id="themeBtn" class="ctrl-icon" type="button" aria-label="Switch theme" title="Switch light/dark theme"></button>
+        <button id="pauseBtn" class="ctrl-btn" type="button" aria-label="Pause tracking">
+          <span id="pauseIcon" class="btn-icon" aria-hidden="true"></span>
+          <span id="pauseLabel">Pause</span>
+        </button>
+        <button id="dashboardBtn" class="ctrl-icon" type="button" aria-label="Open report" title="Open report">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7M9 7h8v8"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="dial" aria-label="Current session">
+        <div class="dial-top">
+          <div class="status-group">
+            <span id="statusDot" class="status-dot" aria-hidden="true"></span>
+            <span id="statusText" class="status-text">Idle</span>
+          </div>
+          <span id="heroDomain" class="dial-domain">No active site</span>
+        </div>
+
+        <div class="dial-readout">
+          <div id="heroClock" class="chronometer" aria-live="off">00:00</div>
+          <span id="dialUnit" class="dial-unit">MM:SS</span>
+        </div>
+
+        <div class="ruler-wrap" aria-hidden="true">
+          <div id="rulerTicks" class="ruler-ticks"></div>
+          <div id="rulerNeedle" class="ruler-needle"></div>
+        </div>
+        <div class="ruler-scale" aria-hidden="true">
+          <span>00</span>
+          <span>15</span>
+          <span>30</span>
+          <span>45</span>
+          <span>60s</span>
+        </div>
+      </section>
+
+      <nav class="range-tabs" role="tablist" aria-label="Summary period">
+        <button class="range-tab active" type="button" role="tab" aria-selected="true" data-range="today">Today</button>
+        <button class="range-tab" type="button" role="tab" aria-selected="false" data-range="yesterday">Yesterday</button>
+        <button class="range-tab" type="button" role="tab" aria-selected="false" data-range="week">7 Days</button>
+      </nav>
+
+      <section class="ledger" aria-label="Period totals">
+        <div class="ledger-cell">
+          <span class="micro-label">Total logged</span>
+          <span id="totalTime" class="ledger-val">0s</span>
+        </div>
+        <div class="ledger-cell">
+          <span class="micro-label">Focus score</span>
+          <span id="focusScoreVal" class="ledger-val">—</span>
+        </div>
+      </section>
+
+      <section class="focus-strip" aria-label="Productive versus leisure split">
+        <div class="focus-bar" aria-hidden="true">
+          <div id="focusSegProd" class="focus-seg is-prod"></div>
+          <div id="focusSegLeisure" class="focus-seg is-leisure"></div>
+          <div id="focusSegNeutral" class="focus-seg is-neutral"></div>
+        </div>
+        <div class="focus-meta">
+          <span id="focusLegendProd">0s focus</span>
+          <span id="focusLegendLeisure">0s leisure</span>
+        </div>
+      </section>
+
+      <section class="list-section" aria-label="Sites">
+        <div class="list-head">
+          <span class="micro-label">Breakdown</span>
+          <span id="listMeta" class="micro-label muted">Share</span>
+        </div>
+        <div id="siteList" class="site-list" role="list"></div>
+        <div id="emptyState" class="empty-state" hidden>
+          <p class="empty-title">Nothing recorded yet</p>
+          <p class="empty-sub">Open any website to start logging time.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <button id="resizeHandle" class="resize-handle" type="button" aria-label="Drag to resize popup, double-click to reset" title="Drag to resize (double-click to reset)">
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+          <path d="M2 10 10 2M2 6 6 2"/>
+        </svg>
+      </button>
+      <span class="micro-label muted">Local only</span>
+      <button id="footerDashBtn" class="link-btn" type="button">
+        Open report
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6"/>
+        </svg>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Quick Actions Context Menu -->
+  <div id="rowMenu" class="row-menu" role="menu" hidden>
+    <button id="menuJumpBtn" class="row-menu-item" type="button" role="menuitem">Jump to open tab</button>
+    <button id="menuCategoryBtn" class="row-menu-item" type="button" role="menuitem">Category…</button>
+    <button id="menuLimitBtn" class="row-menu-item" type="button" role="menuitem">Set daily limit…</button>
+    <div class="row-menu-sep" role="separator"></div>
+    <button id="menuExcludeBtn" class="row-menu-item is-danger" type="button" role="menuitem">Exclude site</button>
+  </div>
+
+  <!-- Inline Category Picker Dialog -->
+  <dialog id="categoryDialog" class="mini-dialog" closedby="any" aria-labelledby="categoryDialogTitle">
+    <div class="mini-dialog-form">
+      <h3 id="categoryDialogTitle" class="mini-dialog-title">Category</h3>
+      <p id="categoryDialogDomain" class="mini-dialog-sub"></p>
+      <div id="categoryChoices" class="cat-grid" role="group" aria-label="Choose category"></div>
+      <div class="mini-dialog-actions">
+        <div class="mini-actions-right">
+          <button id="cancelCategoryBtn" class="mini-btn is-secondary" type="button">Close</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Inline Daily Limit Dialog -->
+  <dialog id="limitDialog" class="mini-dialog" closedby="any" aria-labelledby="limitDialogTitle">
+    <form id="limitDialogForm" class="mini-dialog-form">
+      <h3 id="limitDialogTitle" class="mini-dialog-title">Daily limit</h3>
+      <p id="limitDialogDomain" class="mini-dialog-sub"></p>
+      <div class="preset-row" aria-label="Quick presets">
+        <button class="preset-chip" type="button" data-mins="15">15m</button>
+        <button class="preset-chip" type="button" data-mins="30">30m</button>
+        <button class="preset-chip" type="button" data-mins="60">1h</button>
+        <button class="preset-chip" type="button" data-mins="120">2h</button>
+      </div>
+      <div class="limit-input-row">
+        <input id="limitInput" class="mini-input" type="number" min="1" max="1440" value="30" required aria-label="Daily limit in minutes">
+        <span class="mini-unit">min / day</span>
+      </div>
+      <div class="mini-dialog-actions">
+        <button id="removeLimitBtn" class="mini-btn is-danger" type="button" hidden>Remove</button>
+        <div class="mini-actions-right">
+          <button id="cancelLimitBtn" class="mini-btn is-secondary" type="button">Cancel</button>
+          <button class="mini-btn is-primary" type="submit">Save</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="popupToast" class="popup-toast" role="status" aria-live="polite" hidden>
+    <span id="popupToastText"></span>
+    <button id="popupToastAction" class="toast-action-btn" type="button" hidden></button>
+  </div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

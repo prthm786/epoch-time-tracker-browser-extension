@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Epoch — Report & Preferences</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-pip" aria-hidden="true"></span>
+          <span class="brand-name">Epoch</span>
+          <span class="brand-sep" aria-hidden="true">/</span>
+          <span class="brand-sub">Attention Log</span>
+        </div>
+
+        <nav class="nav-tabs" role="tablist" aria-label="Report sections">
+          <button class="nav-tab active" type="button" role="tab" aria-selected="true" data-tab="overview">Overview</button>
+          <button class="nav-tab" type="button" role="tab" aria-selected="false" data-tab="settings">Preferences</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button id="themeToggleBtn" class="btn btn-secondary" type="button" aria-label="Switch theme">Dark</button>
+          <button id="exportCsvBtn" class="btn btn-secondary" type="button">Export CSV</button>
+          <button id="exportJsonBtn" class="btn btn-secondary" type="button">Export JSON</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- OVERVIEW -->
+      <section id="tab-overview" class="tab-panel" role="tabpanel">
+        <section class="ledger-strip" aria-label="Key metrics">
+          <div class="ledger-item">
+            <span class="micro-label">Today</span>
+            <span id="kpiToday" class="ledger-num">0s</span>
+            <span id="kpiTodayMeta" class="ledger-sub">0 sites</span>
+          </div>
+          <div class="ledger-item">
+            <span class="micro-label">Last 7 days</span>
+            <span id="kpiWeek" class="ledger-num">0s</span>
+            <span id="kpiWeekMeta" class="ledger-sub">0 active days</span>
+          </div>
+          <div class="ledger-item">
+            <span class="micro-label">Daily average</span>
+            <span id="kpiAvg" class="ledger-num">0s</span>
+            <span class="ledger-sub">Active days only</span>
+          </div>
+          <div class="ledger-item">
+            <span class="micro-label">Top site (7d)</span>
+            <span id="kpiTopSite" class="ledger-num ledger-domain">—</span>
+            <span id="kpiTopTime" class="ledger-sub">No data yet</span>
+          </div>
+        </section>
+
+        <section class="panel" aria-label="Daily activity chart">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Daily activity</h2>
+              <p class="panel-desc">Select any bar to filter the table below by date.</p>
+            </div>
+            <span id="chartTooltip" class="readout-tag">All 7 days</span>
+          </div>
+          <div id="chartContainer" class="chart-wrap"></div>
+        </section>
+
+        <section class="panel" aria-label="Focus score and categories">
+          <div class="panel-head">
+            <div>
+              <h2 class="panel-title">Focus &amp; categories</h2>
+              <p class="panel-desc">Productive (Work, Learning) vs. leisure (Social, Video, Shopping). Click a category to filter the table.</p>
+            </div>
+            <span id="dashFocusTag" class="readout-tag">Focus —</span>
+          </div>
+          <div class="dash-focus-bar" aria-hidden="true">
+            <div id="dashSegProd" class="focus-seg is-prod"></div>
+            <div id="dashSegLeisure" class="focus-seg is-leisure"></div>
+            <div id="dashSegNeutral" class="focus-seg is-neutral"></div>
+          </div>
+          <div class="dash-focus-meta">
+            <span id="dashFocusProd">0s productive</span>
+            <span id="dashFocusLeisure">0s leisure</span>
+            <span id="dashFocusNeutral">0s other</span>
+          </div>
+          <div id="dashCategoryChips" class="cat-chips-row"></div>
+        </section>
+
+        <section class="panel" aria-label="Site breakdown">
+          <div class="panel-head panel-head-wrap">
+            <div class="title-row">
+              <h2 class="panel-title" id="tableTitle">Sites breakdown</h2>
+              <button id="clearDayFilterBtn" class="clear-filter-btn" type="button" hidden>
+                Clear date ×
+              </button>
+              <button id="clearCatFilterBtn" class="clear-filter-btn" type="button" hidden>
+                Clear category ×
+              </button>
+            </div>
+            <div class="table-controls">
+              <input id="searchInput" class="input search-input" type="search" placeholder="Filter domains..." aria-label="Filter domains">
+              <select id="sortSelect" class="select" aria-label="Sort sites">
+                <option value="time-desc">Most time</option>
+                <option value="time-asc">Least time</option>
+                <option value="name-asc">Name A–Z</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Domain</th>
+                  <th class="col-cat">Category</th>
+                  <th class="col-bar">Share</th>
+                  <th class="col-num">Total</th>
+                  <th class="col-num">Daily avg</th>
+                  <th class="col-actions">Action</th>
+                </tr>
+              </thead>
+              <tbody id="sitesTableBody"></tbody>
+            </table>
+            <div id="tableEmpty" class="empty-state" hidden>
+              <p class="empty-title">No matching sites</p>
+              <p class="empty-sub">Clear your filter or browse any website to start logging time.</p>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- PREFERENCES -->
+      <section id="tab-settings" class="tab-panel" role="tabpanel" hidden>
+        <div class="settings-stack">
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Tracking</h2>
+                <p class="panel-desc">Changes save automatically and apply right away.</p>
+              </div>
+            </div>
+
+            <div class="pref-row">
+              <div class="pref-copy">
+                <span class="pref-label">Appearance</span>
+                <span class="pref-hint">Choose between warm parchment light or walnut dark mode.</span>
+              </div>
+              <div class="theme-switch" role="radiogroup" aria-label="Theme">
+                <button class="theme-opt" type="button" role="radio" aria-checked="true" data-theme-value="light">Light</button>
+                <button class="theme-opt" type="button" role="radio" aria-checked="false" data-theme-value="dark">Dark</button>
+              </div>
+            </div>
+
+            <div class="rule"></div>
+
+            <div class="pref-row">
+              <div class="pref-copy">
+                <label class="pref-label" for="idleTimeoutSelect">Idle timeout</label>
+                <span class="pref-hint">Pause logging when you stop moving the mouse or typing.</span>
+              </div>
+              <select id="idleTimeoutSelect" class="select">
+                <option value="30">30 seconds</option>
+                <option value="60">1 minute</option>
+                <option value="120">2 minutes</option>
+                <option value="300">5 minutes</option>
+              </select>
+            </div>
+
+            <div class="rule"></div>
+
+            <div class="pref-row">
+              <div class="pref-copy">
+                <label class="pref-label" for="badgeModeSelect">Toolbar badge</label>
+                <span class="pref-hint">Pick what appears on the extension icon.</span>
+              </div>
+              <select id="badgeModeSelect" class="select">
+                <option value="site">Current site today</option>
+                <option value="total">Total time today</option>
+                <option value="off">Hidden</option>
+              </select>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Domain rollups &amp; paths</h2>
+                <p class="panel-desc">Group subdomains together or split out specific URL paths from their domain.</p>
+              </div>
+            </div>
+
+            <div class="pref-row">
+              <div class="pref-copy">
+                <label class="pref-label" for="rollupToggle">Roll up subdomains</label>
+                <span class="pref-hint">Combine docs.github.com + gist.github.com under github.com.</span>
+              </div>
+              <input id="rollupToggle" class="toggle-switch" type="checkbox" role="switch">
+            </div>
+
+            <div class="rule"></div>
+
+            <div class="pref-copy" style="margin-bottom: 10px;">
+              <span class="pref-label">Tracked URL paths</span>
+              <span class="pref-hint">Paths here are tracked separately from the root domain (even with rollup on).</span>
+            </div>
+
+            <form id="pathRuleForm" class="inline-form">
+              <input id="pathRuleInput" class="input" type="text" placeholder="e.g. youtube.com/shorts" required aria-label="URL path to track separately">
+              <button class="btn btn-primary" type="submit">Add path</button>
+            </form>
+
+            <div id="pathRulesList" class="chip-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Custom categories</h2>
+                <p class="panel-desc">Create your own categories and choose whether they count as productive, leisure, or neutral.</p>
+              </div>
+            </div>
+
+            <form id="customCatForm" class="inline-form">
+              <input id="customCatNameInput" class="input" type="text" placeholder="e.g. Reading, Design, Finance" maxlength="24" required aria-label="New category name">
+              <select id="customCatKindSelect" class="select" aria-label="Category type">
+                <option value="productive">Productive</option>
+                <option value="leisure">Leisure</option>
+                <option value="neutral">Neutral</option>
+              </select>
+              <div id="customCatSwatches" class="swatch-group" role="radiogroup" aria-label="Category color"></div>
+              <button class="btn btn-primary" type="submit">Add category</button>
+            </form>
+
+            <div id="customCatsList" class="chip-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Category rules</h2>
+                <p class="panel-desc">Override the default category for any domain (subdomains match automatically).</p>
+              </div>
+            </div>
+
+            <form id="catRuleForm" class="inline-form">
+              <input id="catRuleDomainInput" class="input" type="text" placeholder="e.g. youtube.com" required aria-label="Domain for category rule">
+              <select id="catRuleSelect" class="select" aria-label="Category"></select>
+              <button class="btn btn-primary" type="submit">Save rule</button>
+            </form>
+
+            <div id="catRulesList" class="item-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Daily limits</h2>
+                <p class="panel-desc">Show a notification once a site passes your daily threshold.</p>
+              </div>
+            </div>
+
+            <form id="limitForm" class="inline-form">
+              <input id="limitDomainInput" class="input" type="text" placeholder="youtube.com" required aria-label="Domain for daily limit">
+              <input id="limitMinutesInput" class="input input-narrow" type="number" min="1" max="1440" value="60" required aria-label="Daily limit in minutes">
+              <span class="unit-label">min / day</span>
+              <button class="btn btn-primary" type="submit">Add limit</button>
+            </form>
+
+            <div id="limitsList" class="item-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Excluded domains</h2>
+                <p class="panel-desc">These domains and their subdomains are never logged.</p>
+              </div>
+            </div>
+
+            <form id="excludeForm" class="inline-form">
+              <input id="excludeDomainInput" class="input" type="text" placeholder="localhost or mail.google.com" required aria-label="Domain to exclude">
+              <button class="btn btn-primary" type="submit">Exclude</button>
+            </form>
+
+            <div id="excludedList" class="chip-list"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">Keyboard shortcuts</h2>
+                <p class="panel-desc">Customize anytime at chrome://extensions/shortcuts (or about:addons in Firefox).</p>
+              </div>
+            </div>
+
+            <div class="pref-row">
+              <div class="pref-copy">
+                <span class="pref-label">Open timer popup</span>
+                <span class="pref-hint">Show the live session clock from any tab.</span>
+              </div>
+              <kbd class="kbd-combo">Alt + Shift + T</kbd>
+            </div>
+
+            <div class="rule"></div>
+
+            <div class="pref-row">
+              <div class="pref-copy">
+                <span class="pref-label">Pause or resume tracking</span>
+                <span class="pref-hint">Toggle tracking without opening the popup.</span>
+              </div>
+              <kbd class="kbd-combo">Alt + Shift + P</kbd>
+            </div>
+          </section>
+
+          <section class="panel panel-danger">
+            <div class="panel-head">
+              <div>
+                <h2 class="panel-title">History</h2>
+                <p class="panel-desc">All logs stay stored strictly in this browser.</p>
+              </div>
+            </div>
+
+            <div class="pref-row">
+              <div class="pref-copy">
+                <span class="pref-label">Clear history</span>
+                <span class="pref-hint">Removes every logged day and site. Preferences and limits are kept.</span>
+              </div>
+              <button id="openClearDialogBtn" class="btn btn-danger" type="button">Clear history</button>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="clearDialog" class="dialog" closedby="any" aria-labelledby="clearDialogTitle">
+    <form method="dialog" class="dialog-content">
+      <h3 id="clearDialogTitle" class="dialog-title">Clear history?</h3>
+      <p class="dialog-desc">This permanently deletes every logged day and site from this browser. Your preferences and limits remain intact.</p>
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" value="cancel" type="submit" autofocus>Cancel</button>
+        <button id="confirmClearBtn" class="btn btn-danger" value="confirm" type="submit">Clear history</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
