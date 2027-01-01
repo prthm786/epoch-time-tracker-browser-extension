@@ -14,7 +14,7 @@
           <span class="brand-pip" aria-hidden="true"></span>
           <span class="brand-name">Epoch</span>
           <span class="brand-sep" aria-hidden="true">/</span>
-          <span class="brand-sub">Attention Log</span>
+          <span class="brand-sub">Report</span>
         </div>
 
         <nav class="nav-tabs" role="tablist" aria-label="Report sections">
@@ -24,8 +24,8 @@
 
         <div class="topbar-actions">
           <button id="themeToggleBtn" class="btn btn-secondary" type="button" aria-label="Switch theme">Dark</button>
-          <button id="exportCsvBtn" class="btn btn-secondary" type="button">Export CSV</button>
-          <button id="exportJsonBtn" class="btn btn-secondary" type="button">Export JSON</button>
+          <button id="exportCsvBtn" class="btn btn-secondary" type="button">CSV</button>
+          <button id="exportJsonBtn" class="btn btn-secondary" type="button">JSON</button>
         </div>
       </div>
     </header>
@@ -60,7 +60,7 @@
           <div class="panel-head">
             <div>
               <h2 class="panel-title">Daily activity</h2>
-              <p class="panel-desc">Select any bar to filter the table below by date.</p>
+              <p class="panel-desc">Select a bar to filter by date.</p>
             </div>
             <span id="chartTooltip" class="readout-tag">All 7 days</span>
           </div>
@@ -71,7 +71,7 @@
           <div class="panel-head">
             <div>
               <h2 class="panel-title">Focus &amp; categories</h2>
-              <p class="panel-desc">Productive (Work, Learning) vs. leisure (Social, Video, Shopping). Click a category to filter the table.</p>
+              <p class="panel-desc">Select a category to filter the table.</p>
             </div>
             <span id="dashFocusTag" class="readout-tag">Focus —</span>
           </div>
@@ -145,12 +145,22 @@
             <div class="pref-row">
               <div class="pref-copy">
                 <span class="pref-label">Appearance</span>
-                <span class="pref-hint">Choose between warm parchment light or walnut dark mode.</span>
+                <span class="pref-hint">Follow system settings or pin a theme.</span>
               </div>
-              <div class="theme-switch" role="radiogroup" aria-label="Theme">
-                <button class="theme-opt" type="button" role="radio" aria-checked="true" data-theme-value="light">Light</button>
+              <div class="theme-switch theme-switch-3" role="radiogroup" aria-label="Theme">
+                <button class="theme-opt" type="button" role="radio" aria-checked="true" data-theme-value="system">System</button>
+                <button class="theme-opt" type="button" role="radio" aria-checked="false" data-theme-value="light">Light</button>
                 <button class="theme-opt" type="button" role="radio" aria-checked="false" data-theme-value="dark">Dark</button>
               </div>
+            </div>
+
+            <div class="rule"></div>
+
+            <div class="pref-row">
+              <div class="pref-copy">
+                <span class="pref-label">Accent</span>
+              </div>
+              <div id="accentPicker" class="swatch-group" role="radiogroup" aria-label="Accent color"></div>
             </div>
 
             <div class="rule"></div>
@@ -218,7 +228,6 @@
             <div class="panel-head">
               <div>
                 <h2 class="panel-title">Custom categories</h2>
-                <p class="panel-desc">Create your own categories and choose whether they count as productive, leisure, or neutral.</p>
               </div>
             </div>
 
@@ -240,7 +249,6 @@
             <div class="panel-head">
               <div>
                 <h2 class="panel-title">Category rules</h2>
-                <p class="panel-desc">Override the default category for any domain (subdomains match automatically).</p>
               </div>
             </div>
 
@@ -257,7 +265,6 @@
             <div class="panel-head">
               <div>
                 <h2 class="panel-title">Daily limits</h2>
-                <p class="panel-desc">Show a notification once a site passes your daily threshold.</p>
               </div>
             </div>
 

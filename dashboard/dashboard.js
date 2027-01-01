@@ -18,6 +18,13 @@ import {
   getRecentDateKeys,
 } from '../shared/format.js';
 import { getDailyLogs, getSettings, saveSettings } from '../shared/storage.js';
+import {
+  ACCENT_PRESETS,
+  applyDocumentTheme,
+  normalizeAccent,
+  normalizeThemeMode,
+  watchSystemTheme,
+} from '../shared/theme.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -64,6 +71,7 @@ const els = {
   exportJsonBtn: document.getElementById('exportJsonBtn'),
   themeToggleBtn: document.getElementById('themeToggleBtn'),
   themeOpts: Array.from(document.querySelectorAll('.theme-opt')),
+  accentPicker: document.getElementById('accentPicker'),
   idleTimeoutSelect: document.getElementById('idleTimeoutSelect'),
   badgeModeSelect: document.getElementById('badgeModeSelect'),
   rollupToggle: document.getElementById('rollupToggle'),
@@ -104,6 +112,15 @@ async function init() {
     }
     if (areaName === 'sync' && changes.settings) {
       state.settings = changes.settings.newValue || {};
+      renderSettings();
+      renderFocusPanel();
+    }
+  });
+
+  watchSystemTheme(() => {
+    if (normalizeThemeMode(state.settings.theme) === 'system') {
+      applyTheme('system', state.settings.accent);
+      renderFocusPanel();
       renderSettings();
     }
   });
@@ -567,34 +584,61 @@ function renderTable() {
   els.sitesTableBody.replaceChildren(fragment);
 }
 
-function applyTheme(theme) {
-  const next = theme === 'dark' ? 'dark' : 'light';
-  document.documentElement.dataset.theme = next;
-  const isDark = next === 'dark';
+function applyTheme(mode, accent) {
+  const safeMode = normalizeThemeMode(mode);
+  const safeAccent = normalizeAccent(accent);
+  const effective = applyDocumentTheme(safeMode, safeAccent);
+  const isDark = effective === 'dark';
   els.themeToggleBtn.textContent = isDark ? 'Light' : 'Dark';
   els.themeToggleBtn.setAttribute(
     'aria-label',
     isDark ? 'Switch to light theme' : 'Switch to dark theme'
   );
   for (const btn of els.themeOpts) {
-    const active = btn.dataset.themeValue === next;
+    const active = btn.dataset.themeValue === safeMode;
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-checked', String(active));
     btn.tabIndex = active ? 0 : -1;
   }
 }
 
-async function setTheme(theme) {
-  const next = theme === 'dark' ? 'dark' : 'light';
-  applyTheme(next);
-  state.settings = await saveSettings({ theme: next });
+async function setTheme(mode) {
+  const safeMode = normalizeThemeMode(mode);
+  applyTheme(safeMode, state.settings.accent);
+  state.settings = await saveSettings({ theme: safeMode });
   renderFocusPanel();
   renderSettings();
-  showToast(`Theme set to ${next}`);
+  showToast(`Theme set to ${safeMode}`);
+}
+
+async function setAccent(accent) {
+  const safeAccent = normalizeAccent(accent);
+  applyTheme(state.settings.theme, safeAccent);
+  state.settings = await saveSettings({ accent: safeAccent });
+  renderSettings();
+  const label = ACCENT_PRESETS.find((a) => a.id === safeAccent)?.label || safeAccent;
+  showToast(`Accent set to ${label}`);
 }
 
 function renderSettings() {
-  applyTheme(state.settings.theme);
+  applyTheme(state.settings.theme, state.settings.accent);
+
+  const isDarkNow = document.documentElement.dataset.theme === 'dark';
+  const safeAccent = normalizeAccent(state.settings.accent);
+  const accentFrag = document.createDocumentFragment();
+  for (const preset of ACCENT_PRESETS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `swatch-btn${preset.id === safeAccent ? ' active' : ''}`;
+    btn.style.background = isDarkNow ? preset.dark : preset.light;
+    btn.setAttribute('role', 'radio');
+    btn.setAttribute('aria-checked', String(preset.id === safeAccent));
+    btn.setAttribute('aria-label', preset.label);
+    btn.title = preset.label;
+    btn.addEventListener('click', () => setAccent(preset.id));
+    accentFrag.appendChild(btn);
+  }
+  els.accentPicker.replaceChildren(accentFrag);
   els.idleTimeoutSelect.value = String(state.settings.idleTimeoutSec || 60);
   els.badgeModeSelect.value = state.settings.badgeMode || 'site';
   els.rollupToggle.checked = Boolean(state.settings.rollupSubdomains);

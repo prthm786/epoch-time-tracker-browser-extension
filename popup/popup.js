@@ -13,6 +13,11 @@ import {
   getRecentDateKeys,
 } from '../shared/format.js';
 import { saveSettings } from '../shared/storage.js';
+import {
+  applyDocumentTheme,
+  normalizeThemeMode,
+  watchSystemTheme,
+} from '../shared/theme.js';
 
 const MORE_SVG =
   '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
@@ -197,7 +202,15 @@ function bindEvents() {
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName === 'sync' && changes.settings?.newValue) {
       state.settings = changes.settings.newValue;
-      applyTheme(state.settings.theme);
+      applyTheme(state.settings.theme, state.settings.accent);
+      renderSummaryAndList();
+    }
+  });
+
+  watchSystemTheme(() => {
+    if (normalizeThemeMode(state.settings?.theme) === 'system') {
+      applyTheme('system', state.settings?.accent);
+      renderSummaryAndList();
     }
   });
 
@@ -324,10 +337,9 @@ function getLiveExtraSeconds() {
   return Math.max(0, Math.floor((Date.now() - state.loadedAt) / 1000));
 }
 
-function applyTheme(theme) {
-  const next = theme === 'dark' ? 'dark' : 'light';
-  document.documentElement.dataset.theme = next;
-  const isDark = next === 'dark';
+function applyTheme(mode, accent) {
+  const effective = applyDocumentTheme(mode, accent);
+  const isDark = effective === 'dark';
   els.themeBtn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
   els.themeBtn.setAttribute(
     'aria-label',
@@ -337,14 +349,15 @@ function applyTheme(theme) {
 }
 
 async function handleToggleTheme() {
-  const current = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
-  const next = current === 'dark' ? 'light' : 'dark';
-  applyTheme(next);
+  const currentEffective =
+    document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  const next = currentEffective === 'dark' ? 'light' : 'dark';
+  applyTheme(next, state.settings?.accent);
   state.settings = await saveSettings({ theme: next });
 }
 
 function renderAll() {
-  applyTheme(state.settings?.theme);
+  applyTheme(state.settings?.theme, state.settings?.accent);
   renderPauseButton();
   renderHero();
   renderSummaryAndList();

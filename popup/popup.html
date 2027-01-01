@@ -61,18 +61,17 @@
         <button class="range-tab" type="button" role="tab" aria-selected="false" data-range="week">7 Days</button>
       </nav>
 
-      <section class="ledger" aria-label="Period totals">
-        <div class="ledger-cell">
-          <span class="micro-label">Total logged</span>
-          <span id="totalTime" class="ledger-val">0s</span>
+      <section class="summary-sheet" aria-label="Period totals">
+        <div class="summary-top">
+          <div class="summary-stat">
+            <span class="micro-label">Total</span>
+            <span id="totalTime" class="ledger-val">0s</span>
+          </div>
+          <div class="summary-stat align-right">
+            <span class="micro-label">Focus</span>
+            <span id="focusScoreVal" class="ledger-val">—</span>
+          </div>
         </div>
-        <div class="ledger-cell">
-          <span class="micro-label">Focus score</span>
-          <span id="focusScoreVal" class="ledger-val">—</span>
-        </div>
-      </section>
-
-      <section class="focus-strip" aria-label="Productive versus leisure split">
         <div class="focus-bar" aria-hidden="true">
           <div id="focusSegProd" class="focus-seg is-prod"></div>
           <div id="focusSegLeisure" class="focus-seg is-leisure"></div>
@@ -103,9 +102,8 @@
           <path d="M2 10 10 2M2 6 6 2"/>
         </svg>
       </button>
-      <span class="micro-label muted">Local only</span>
       <button id="footerDashBtn" class="link-btn" type="button">
-        Open report
+        Report
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 12h14M13 6l6 6-6 6"/>
         </svg>

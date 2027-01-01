@@ -12,7 +12,8 @@ export const ALARM_NAMES = {
 };
 
 export const DEFAULT_SETTINGS = {
-  theme: 'light', // 'light' | 'dark'
+  theme: 'system', // 'system' | 'light' | 'dark'
+  accent: 'spruce', // 'spruce' | 'cobalt' | 'amber' | 'plum'
   idleTimeoutSec: 60,
   badgeMode: 'site', // 'site' | 'total' | 'off'
   rollupSubdomains: false,
