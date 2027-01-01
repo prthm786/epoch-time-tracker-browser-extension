@@ -19,6 +19,26 @@ import {
   setNotifiedLimits,
   setSnoozedLimits,
 } from '../shared/storage.js';
+import { ACCENT_PRESETS, normalizeAccent } from '../shared/theme.js';
+
+const ACCENT_BADGE_COLORS = Object.fromEntries(
+  ACCENT_PRESETS.map((p) => [p.id, p.light])
+);
+
+async function updateToolbarIcon(accent) {
+  const safeAccent = normalizeAccent(accent);
+  try {
+    await chrome.action.setIcon({
+      path: {
+        16: `icons/icon-${safeAccent}-16.png`,
+        48: `icons/icon-${safeAccent}-48.png`,
+        128: `icons/icon-${safeAccent}-128.png`,
+      },
+    });
+  } catch (err) {
+    console.error('setIcon error:', err);
+  }
+}
 
 // Register all listeners synchronously at the top level (MV3 requirement).
 chrome.runtime.onInstalled.addListener(handleInstalled);
@@ -54,6 +74,8 @@ async function handleInstalled(details) {
       });
     }
     await ensureAlarmAndIdle();
+    const settings = await getSettings();
+    await updateToolbarIcon(settings.accent);
     await syncWithActiveTab();
   } catch (err) {
     console.error('onInstalled error:', err);
@@ -63,6 +85,8 @@ async function handleInstalled(details) {
 async function handleStartup() {
   try {
     await ensureAlarmAndIdle();
+    const settings = await getSettings();
+    await updateToolbarIcon(settings.accent);
     await syncWithActiveTab();
   } catch (err) {
     console.error('onStartup error:', err);
@@ -196,6 +220,9 @@ function handleStorageChanged(changes, areaName) {
   if (next?.idleTimeoutSec) {
     chrome.idle.setDetectionInterval(Math.max(15, next.idleTimeoutSec));
   }
+  updateToolbarIcon(next?.accent).catch((err) =>
+    console.error('Icon update error:', err)
+  );
   syncWithActiveTab({ requireFocused: true }).catch((err) =>
     console.error('Settings resync error:', err)
   );
@@ -497,7 +524,9 @@ async function updateBadge(domain, isIdle = false, isPaused = false) {
   }
 
   await chrome.action.setBadgeText({ text: formatBadge(seconds) });
-  await chrome.action.setBadgeBackgroundColor({ color: '#14594E' });
+  const badgeColor =
+    ACCENT_BADGE_COLORS[normalizeAccent(settings.accent)] || '#1B5E4E';
+  await chrome.action.setBadgeBackgroundColor({ color: badgeColor });
 }
 
 async function checkSiteLimit(domain) {
