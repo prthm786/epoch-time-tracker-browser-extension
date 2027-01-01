@@ -1,0 +1,16 @@
+{
+  "background": {
+    "scripts": ["background/service-worker.js"],
+    "type": "module"
+  },
+  "options_ui": {
+    "page": "dashboard/dashboard.html",
+    "open_in_tab": true
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "epoch-time-tracker@local.dev",
+      "strict_min_version": "115.0"
+    }
+  }
+}
